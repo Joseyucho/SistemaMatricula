@@ -1,4 +1,5 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.escuela</groupId>
@@ -8,19 +9,13 @@
     <name>SistemaMatricula</name>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <!-- 1. Actualizado a JDK 21 según los requisitos del proyecto -->
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencies>
-        <!-- Jakarta EE 10 API (WildFly provee) -->
-        <!-- Compilador para JasperReports -->
-<dependency>
-    <groupId>org.eclipse.jdt</groupId>
-    <artifactId>ecj</artifactId>
-    <version>3.21.0</version>
-</dependency>
+        <!-- Jakarta EE 10 API (GlassFish provee la implementación) -->
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
@@ -28,36 +23,33 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- MySQL -->
+        <!-- Compilador para JasperReports -->
+        <dependency>
+            <groupId>org.eclipse.jdt</groupId>
+            <artifactId>ecj</artifactId>
+            <version>3.33.0</version>
+        </dependency>
+
+        <!-- Base de datos MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>8.3.0</version>
         </dependency>
 
-        <!-- BCrypt -->
+        <!-- Seguridad para contraseñas -->
         <dependency>
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>0.4</version>
         </dependency>
 
-        <!-- JasperReports (incluye exportadores PDF, XLS, etc. en 6.x) -->
+        <!-- Reportes (JasperReports 6.x incluye el exportador PDF nativo, no requiere jasperreports-pdf) -->
         <dependency>
             <groupId>net.sf.jasperreports</groupId>
             <artifactId>jasperreports</artifactId>
             <version>6.21.0</version>
         </dependency>
-
-        <!--
-            NOTA: En JasperReports 6.x NO existe el artefacto jasperreports-pdf.
-            El exportador PDF está incluido dentro de jasperreports:6.21.0.
-            Se eliminó la dependencia:
-                net.sf.jasperreports:jasperreports-pdf:6.21.0
-            que causaba el error de BUILD FAILURE.
-        -->
-
-        <!-- Fuente utilizada por JasperReports para exportar PDFs correctamente -->
         <dependency>
             <groupId>net.sf.jasperreports</groupId>
             <artifactId>jasperreports-fonts</artifactId>
@@ -76,24 +68,29 @@
             <version>3.0.0</version>
         </dependency>
 
-        <!-- JSF (Mojarra - implementación) -->
+        <!-- JSF Mojarra: Marco 'provided' para usar el que ya trae GlassFish y evitar conflictos -->
         <dependency>
             <groupId>org.glassfish</groupId>
             <artifactId>jakarta.faces</artifactId>
             <version>4.0.4</version>
-        </dependency>
-        <dependency>
-            <groupId>net.sf.jasperreports</groupId>
-            <artifactId>jasperreports-pdf</artifactId>
-            <version>7.0.6</version>
-            <type>jar</type>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 
     <build>
         <finalName>SistemaMatricula</finalName>
         <plugins>
+            <!-- 2. Actualización del plugin compilador para soportar JDK 21 -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>21</release>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>

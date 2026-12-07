@@ -12,31 +12,34 @@ import java.io.Serializable;
 @Named("loginBean")
 @SessionScoped
 public class LoginBean implements Serializable {
+
     private String usuario;
     private String clave;
     private Usuario logueado;
 
-    public String login() {
-        UsuarioDAO dao = new UsuarioDAO();
+    private final UsuarioDAO dao = new UsuarioDAO();
+
+    public String ingresar() {
+        // 🚨 Aquí se usa el método validar() que acabamos de recuperar
         Usuario u = dao.validar(usuario, clave);
+        
         if (u == null) {
             FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Credenciales incorrectas", null));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Credenciales incorrectas o usuario desactivado", null));
             return null;
         }
+        
         logueado = u;
         return "dashboard?faces-redirect=true";
     }
 
-    public String logout() {
-        FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
-        return "login?faces-redirect=true";
-    }
-
-    // getters/setters
+    // Getters y Setters
     public String getUsuario() { return usuario; }
-    public void setUsuario(String u) { this.usuario = u; }
+    public void setUsuario(String usuario) { this.usuario = usuario; }
+
     public String getClave() { return clave; }
-    public void setClave(String c) { this.clave = c; }
+    public void setClave(String clave) { this.clave = clave; }
+
     public Usuario getLogueado() { return logueado; }
+    public void setLogueado(Usuario logueado) { this.logueado = logueado; }
 }

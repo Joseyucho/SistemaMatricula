@@ -1,71 +1,125 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporte_matricula" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
-	<parameter name="titulo" class="java.lang.String"/>
-	<parameter name="nivel" class="java.lang.String"/>
-	<parameter name="grado" class="java.lang.String"/>
-	<parameter name="seccion" class="java.lang.String"/>
-	<queryString language="SQL">
-		<![CDATA[SELECT nombres, apellidos, dni FROM alumnos WHERE nivel = $P{nivel} AND grado = $P{grado}]]>
-	</queryString>
-	<field name="nombres" class="java.lang.String"/>
-	<field name="apellidos" class="java.lang.String"/>
-	<field name="dni" class="java.lang.String"/>
-	<title>
-		<band height="80" splitType="Stretch">
-			<staticText>
-				<reportElement x="0" y="0" width="555" height="30" uuid="11111111-2222-3333-4444-555555555555"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="18" isBold="true"/>
-				</textElement>
-				<text><![CDATA[REPORTE DE MATRÍCULA]]></text>
-			</staticText>
-			<textField>
-				<reportElement x="0" y="40" width="555" height="20" uuid="66666666-7777-8888-9999-000000000000"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA["Nivel: " + $P{nivel} + " | Grado: " + $P{grado} + " | Sección: " + $P{seccion}]]></textFieldExpression>
-			</textField>
-		</band>
-	</title>
-	<columnHeader>
-		<band height="20">
-			<staticText>
-				<reportElement x="0" y="0" width="100" height="20" backcolor="#CCCCCC" uuid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"/>
-				<box><pen lineWidth="1.0"/></box>
-				<textElement textAlignment="Center" verticalAlignment="Middle"><font isBold="true"/></textElement>
-				<text><![CDATA[DNI]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="100" y="0" width="200" height="20" backcolor="#CCCCCC" uuid="ffffffff-0000-1111-2222-333333333333"/>
-				<box><pen lineWidth="1.0"/></box>
-				<textElement textAlignment="Center" verticalAlignment="Middle"><font isBold="true"/></textElement>
-				<text><![CDATA[NOMBRES]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="300" y="0" width="255" height="20" backcolor="#CCCCCC" uuid="12345678-1234-1234-1234-123456789012"/>
-				<box><pen lineWidth="1.0"/></box>
-				<textElement textAlignment="Center" verticalAlignment="Middle"><font isBold="true"/></textElement>
-				<text><![CDATA[APELLIDOS]]></text>
-			</staticText>
-		</band>
-	</columnHeader>
-	<detail>
-		<band height="20" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="100" height="20" uuid="99999999-8888-7777-6666-555555555555"/>
-				<box><pen lineWidth="0.5"/></box>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{dni}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="100" y="0" width="200" height="20" uuid="44444444-3333-2222-1111-000000000000"/>
-				<box><pen lineWidth="0.5"/></box>
-				<textFieldExpression><![CDATA[$F{nombres}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="300" y="0" width="255" height="20" uuid="00000000-1111-2222-3333-444444444444"/>
-				<box><pen lineWidth="0.5"/></box>
-				<textFieldExpression><![CDATA[$F{apellidos}]]></textFieldExpression>
-			</textField>
-		</band>
-	</detail>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporte_pagos" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    
+    <parameter name="TITULO" class="java.lang.String"/>
+    <parameter name="FILTRO" class="java.lang.String"/>
+    
+    <queryString>
+        <![CDATA[SELECT a.dni, a.apellidos, a.nombres, p.mes, p.anio, p.monto, p.estado, p.fecha_pago 
+                   FROM pagos p 
+                   INNER JOIN alumnos a ON p.alumno_id = a.id 
+                   WHERE p.estado = 'PAGADO' 
+                   AND (a.dni LIKE $P{FILTRO} OR a.apellidos LIKE $P{FILTRO} OR a.nombres LIKE $P{FILTRO})
+                   ORDER BY a.apellidos, p.anio, p.mes]]>
+    </queryString>
+    
+    <field name="dni" class="java.lang.String"/>
+    <field name="apellidos" class="java.lang.String"/>
+    <field name="nombres" class="java.lang.String"/>
+    <field name="mes" class="java.lang.Integer"/>
+    <field name="anio" class="java.lang.Integer"/>
+    <field name="monto" class="java.math.BigDecimal"/>
+    <field name="estado" class="java.lang.String"/>
+    <field name="fecha_pago" class="java.sql.Timestamp"/>
+    
+    <title>
+        <band height="60">
+            <staticText>
+                <reportElement x="0" y="0" width="802" height="30"/>
+                <textElement textAlignment="Center">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <text><![CDATA[INSTITUCIÓN EDUCATIVA "EL SABER"]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="30" width="802" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    
+    <columnHeader>
+        <band height="20">
+            <staticText>
+                <reportElement x="0" y="0" width="80" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[DNI]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="80" y="0" width="200" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[ALUMNO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="280" y="0" width="120" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[MES]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="400" y="0" width="80" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[ESTADO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="480" y="0" width="100" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[FECHA PAGO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="580" y="0" width="100" height="20" backcolor="#CCCCCC" mode="Opaque"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[MONTO]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    
+    <detail>
+        <band height="20">
+            <line>
+                <reportElement x="0" y="19" width="802" height="1" forecolor="#CCCCCC"/>
+            </line>
+            <textField>
+                <reportElement x="0" y="0" width="80" height="20"/>
+                <textFieldExpression><![CDATA[$F{dni}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="0" width="200" height="20"/>
+                <textFieldExpression><![CDATA[$F{apellidos} + ", " + $F{nombres}]]></textFieldExpression>
+            </textField>
+            
+            <!-- 🚨 LÓGICA PARA MOSTRAR EL NOMBRE DEL MES -->
+            <textField>
+                <reportElement x="280" y="0" width="120" height="20"/>
+                <textFieldExpression><![CDATA[
+                    ($F{mes} == 1 ? "Enero" : 
+                    ($F{mes} == 2 ? "Febrero" : 
+                    ($F{mes} == 3 ? "Marzo" : 
+                    ($F{mes} == 4 ? "Abril" : 
+                    ($F{mes} == 5 ? "Mayo" : 
+                    ($F{mes} == 6 ? "Junio" : 
+                    ($F{mes} == 7 ? "Julio" : 
+                    ($F{mes} == 8 ? "Agosto" : 
+                    ($F{mes} == 9 ? "Septiembre" : 
+                    ($F{mes} == 10 ? "Octubre" : 
+                    ($F{mes} == 11 ? "Noviembre" : 
+                    ($F{mes} == 12 ? "Diciembre" : "Mes Desconocido")))))))))))) 
+                    + " " + $F{anio}
+                ]]></textFieldExpression>
+            </textField>
+            
+            <textField>
+                <reportElement x="400" y="0" width="80" height="20"/>
+                <textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+            </textField>
+            <textField pattern="dd/MM/yyyy">
+                <reportElement x="480" y="0" width="100" height="20"/>
+                <textFieldExpression><![CDATA[$F{fecha_pago}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="580" y="0" width="100" height="20"/>
+                <textFieldExpression><![CDATA["S/ " + $F{monto}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
 </jasperReport>

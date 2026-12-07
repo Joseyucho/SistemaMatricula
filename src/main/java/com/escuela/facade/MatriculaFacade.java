@@ -2,9 +2,8 @@ package com.escuela.facade;
 
 import com.escuela.dao.*;
 import com.escuela.modelo.*;
-import com.escuela.util.SeguridadUtil;
-
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.List;
 
 public class MatriculaFacade {
@@ -15,42 +14,53 @@ public class MatriculaFacade {
     private final PagoDAO pagoDAO = new PagoDAO();
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
-    /** Matricula alumno + genera calendario de pagos */
-    public boolean matricularAlumno(Alumno alumno) {
-        if (!alumnoDAO.insertar(alumno)) return false;
+    public boolean matricularAlumno(Alumno alumno) throws SQLException {
+        if (!alumnoDAO.insertar(alumno)) {
+            return false;
+        }
         int anio = java.time.LocalDate.now().getYear();
         pagoDAO.generarMensualidades(alumno.getId(), anio, new BigDecimal("250.00"));
         return true;
     }
 
-    /** Registra docente + usuario asociado */
-    public boolean registrarDocente(Docente d, String usuario, String clave) {
+    public boolean registrarDocente(Docente d, String username, String password) {
+        return registrarDocenteConUsuario(d, username, password);
+    }
+
+    public boolean registrarDocenteConUsuario(Docente d, String username, String password) {
         Usuario u = new Usuario();
-        u.setUsuario(usuario);
+        u.setUsuario(username);
         u.setRol("DOCENTE");
         u.setNombres(d.getNombres());
         u.setApellidos(d.getApellidos());
-        if (!usuarioDAO.crear(u, clave)) return false;
-        d.setUsuarioId(u.getId());
+        u.setDni(d.getDni());
+        u.setTelefono(d.getTelefono());
+        
+        // 🚨 Ahora sí llama al método que existe en el DAO
+        if (!usuarioDAO.crear(u, password)) {
+            return false;
+        }
+        
+        int usuarioId = usuarioDAO.buscarIdPorUsuario(username);
+        if (usuarioId == 0) return false;
+        
+        d.setUsuarioId(usuarioId);
         return docenteDAO.insertar(d);
     }
 
-    public List<Alumno> listarAlumnos() { return alumnoDAO.listar(); }
-    public List<Alumno> listarAlumnosPorGrado(String nivel, int grado, String seccion) {
-        return alumnoDAO.listarPorGrado(nivel, grado, seccion);
+    public boolean registrarCurso(Curso c) {
+        return cursoDAO.insertar(c);
     }
-    public List<Docente> listarDocentes() { return docenteDAO.listar(); }
-    public List<Curso> listarCursos() { return cursoDAO.listar(); }
-    public List<Curso> listarCursosPorDocente(int docenteId) {
-        return cursoDAO.listarPorDocente(docenteId);
+
+    public int mesesAdeudados(int alumnoId) {
+        return pagoDAO.contarMensualidadesImpagas(alumnoId);
     }
-    public boolean registrarCurso(Curso c) { return cursoDAO.insertar(c); }
-    public int mesesAdeudados(int alumnoId) { return alumnoDAO.contarMesesAdeudados(alumnoId); }
-    public Alumno buscarAlumno(int id) { return alumnoDAO.buscarPorId(id); }
-    public Docente buscarDocentePorUsuario(int usuarioId) { return docenteDAO.buscarPorUsuarioId(usuarioId); }
-    public String hash(String clave) { return SeguridadUtil.hash(clave); }
-    public List<Curso> listarTodosLosCursos() {
-    // Asumiendo que tienes un CursoDAO con el método listar()
-    return cursoDAO.listar(); 
-}
+
+    public Alumno buscarAlumno(int id) {
+        return alumnoDAO.buscarPorId(id);
+    }
+    
+    public List<Alumno> listarAlumnos() { return alumnoDAO.listarTodos(); }
+    public List<Docente> listarDocentes() { return docenteDAO.listarTodos(); }
+    public List<Curso> listarCursos() { return cursoDAO.listarTodos(); }
 }

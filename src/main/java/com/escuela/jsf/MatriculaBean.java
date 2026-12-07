@@ -9,6 +9,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 
 import java.io.Serializable;
+import java.sql.SQLException;
 import java.util.List;
 
 @Named("matriculaBean")
@@ -34,11 +35,19 @@ public class MatriculaBean implements Serializable {
     }
 
     public String guardarAlumno() {
-        if (facade.matricularAlumno(alumno)) {
-            alumno = new Alumno();
-            refrescar();
-            msg("Alumno matriculado correctamente.");
-        } else msg("Error al matricular.");
+        try {
+            if (facade.matricularAlumno(alumno)) {
+                alumno = new Alumno();
+                refrescar();
+                msg("Alumno matriculado correctamente.");
+            } else {
+                msg("Error al matricular.");
+            }
+        } catch (SQLException e) {
+            // 🚨 Captura el error para que Maven compile
+            msg("Error en BD: " + e.getMessage());
+            e.printStackTrace();
+        }
         return null;
     }
 

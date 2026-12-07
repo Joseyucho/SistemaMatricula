@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,89 +19,54 @@ public class ReporteServlet extends HttpServlet {
             throws ServletException, IOException {
         
         String tipo = req.getParameter("tipo");
-        
-        if (tipo == null || tipo.trim().isEmpty()) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "El parámetro 'tipo' es obligatorio.");
+
+        if (tipo == null || tipo.isEmpty()) {
+            req.getRequestDispatcher("/vistas/director/reportes.jsp").forward(req, resp);
             return;
         }
 
         try {
-            Map<String, Object> params = new HashMap<>();
-            String jrxml;
+            Map<String, Object> parametros = new HashMap<>();
 
-            switch (tipo) {
-                case "matricula": {
-                    String nivel = req.getParameter("nivel");
-                    String gradoStr = req.getParameter("grado");
-                    String seccion = req.getParameter("seccion");
-                    
-                    params.put("NIVEL", (nivel == null || nivel.trim().isEmpty()) ? null : nivel.trim());
-                    
-                    if (gradoStr != null && !gradoStr.trim().isEmpty()) {
-                        params.put("GRADO", Integer.parseInt(gradoStr.trim()));
-                    } else {
-                        params.put("GRADO", null);
-                    }
-                    
-                    params.put("SECCION", (seccion == null || seccion.trim().isEmpty()) ? null : seccion.trim());
-                    jrxml = "reporte_matricula.jrxml";
-                    break;
-                }
-                case "notas": {
-                    String alumnoIdStr = req.getParameter("alumnoId");
-                    if (alumnoIdStr == null || alumnoIdStr.trim().isEmpty()) {
-                        resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "El parámetro 'alumnoId' es obligatorio para notas.");
-                        return;
-                    }
-                    params.put("ALUMNO_ID", Integer.parseInt(alumnoIdStr.trim()));
-                    params.put("ANIO", java.time.LocalDate.now().getYear());
-                    jrxml = "reporte_notas.jrxml";
-                    break;
-                }
-                case "pagos": {
-                    String alumnoIdStr = req.getParameter("alumnoId");
-                    if (alumnoIdStr == null || alumnoIdStr.trim().isEmpty()) {
-                        resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "El parámetro 'alumnoId' es obligatorio para pagos.");
-                        return;
-                    }
-                    params.put("ALUMNO_ID", Integer.parseInt(alumnoIdStr.trim()));
-                    params.put("ANIO", java.time.LocalDate.now().getYear());
-                    jrxml = "reporte_pagos.jrxml";
-                    break;
-                }
-                case "economico": {
-                    String fechaIniStr = req.getParameter("fechaIni");
-                    String fechaFinStr = req.getParameter("fechaFin");
-                    
-                    if (fechaIniStr == null || fechaFinStr == null || 
-                        fechaIniStr.trim().isEmpty() || fechaFinStr.trim().isEmpty()) {
-                        resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Las fechas 'fechaIni' y 'fechaFin' son obligatorias.");
-                        return;
-                    }
-                    
-                    params.put("FECHA_INI", Date.valueOf(fechaIniStr.trim()));
-                    params.put("FECHA_FIN", Date.valueOf(fechaFinStr.trim()));
-                    jrxml = "reporte_economico.jrxml";
-                    break;
-                }
-                default:
-                    resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Tipo de reporte no válido: " + tipo);
-                    return;
+            // Capturamos filtros comunes
+            String nivel = req.getParameter("nivel");
+            String gradoStr = req.getParameter("grado");
+            String seccion = req.getParameter("seccion");
+            
+            String nivelParam = (nivel != null && !nivel.isEmpty()) ? nivel : "%";
+            String gradoParam = (gradoStr != null && !gradoStr.equals("0")) ? gradoStr : "%";
+            String seccionParam = (seccion != null && !seccion.isEmpty()) ? seccion : "%";
+
+            if ("matricula".equals(tipo)) {
+                parametros.put("TITULO", "REPORTE GENERAL DE MATRÍCULA");
+                parametros.put("NIVEL", nivelParam);
+                parametros.put("GRADO", gradoParam);
+                parametros.put("SECCION", seccionParam);
+                ReporteUtil.generarPDF(resp, "reporte_matricula.jrxml", parametros, "Reporte_Matricula.pdf");
+                
+            } else if ("pagos".equals(tipo)) {
+                String filtro = req.getParameter("filtro");
+                if (filtro == null) filtro = "";
+                parametros.put("TITULO", "REPORTE GENERAL DE PAGOS");
+                parametros.put("FILTRO", "%" + filtro.trim() + "%");
+                ReporteUtil.generarPDF(resp, "reporte_pagos.jrxml", parametros, "Reporte_Pagos.pdf");
+                
+            } else if ("alumnos".equals(tipo)) {
+                parametros.put("TITULO", "LISTADO GENERAL DE ALUMNOS");
+                parametros.put("NIVEL", nivelParam);
+                parametros.put("GRADO", gradoParam);
+                parametros.put("SECCION", seccionParam);
+                ReporteUtil.generarPDF(resp, "reporte_alumnos.jrxml", parametros, "Listado_Alumnos.pdf");
+                
+            } else {
+                req.setAttribute("error", "El tipo de reporte '" + tipo + "' no es válido.");
+                req.getRequestDispatcher("/vistas/director/reportes.jsp").forward(req, resp);
             }
 
-            // Generar el PDF
-            ReporteUtil.generarPDF(resp, jrxml, params, tipo + ".pdf");
-
-        } catch (NumberFormatException e) {
-            e.printStackTrace();
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Error en el formato de los parámetros numéricos: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Error en el formato de fecha (use YYYY-MM-DD): " + e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
-            // Este mensaje te dirá EXACTAMENTE qué archivo .jrxml falta o qué falló
-            resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error al generar reporte: " + e.getMessage());
+            req.setAttribute("error", "Error al generar el PDF: " + e.getMessage());
+            req.getRequestDispatcher("/vistas/director/reportes.jsp").forward(req, resp);
         }
     }
 }
