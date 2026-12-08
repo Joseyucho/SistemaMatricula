@@ -29,7 +29,7 @@
                 <textElement textAlignment="Center">
                     <font size="18" isBold="true"/>
                 </textElement>
-                <text><![CDATA[INSTITUCIÓN EDUCATIVA "EL SABER"]]></text>
+                <text><![CDATA[INSTITUCIÓN EDUCATIVA "RITELA COLLEGE"]]></text>
             </staticText>
             <textField>
                 <reportElement x="0" y="30" width="802" height="20"/>
