@@ -33,7 +33,6 @@
             <div class="alert alert-danger">${error}</div>
         </c:if>
 
-        <!-- 🚨 PESTAÑAS ACTUALIZADAS -->
         <ul class="nav nav-tabs mb-4">
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabNotas">📝 Notas</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAlumnos">👥 Alumnos</button></li>
@@ -105,7 +104,7 @@
                 </c:if>
             </div>
 
-            <!-- 🚨 TAB PAGOS REALIZADOS -->
+            <!-- TAB PAGOS REALIZADOS -->
             <div class="tab-pane fade" id="tabPagos">
                 <c:if test="${empty auditoriaPagos}"><div class="alert alert-info">No hay pagos registrados.</div></c:if>
                 <c:if test="${not empty auditoriaPagos}">
@@ -128,7 +127,7 @@
                 </c:if>
             </div>
 
-            <!-- 🚨 TAB PAGOS ANULADOS -->
+            <!-- TAB PAGOS ANULADOS -->
             <div class="tab-pane fade" id="tabAnulados">
                 <c:if test="${empty auditoriaAnulados}"><div class="alert alert-info">No hay pagos anulados.</div></c:if>
                 <c:if test="${not empty auditoriaAnulados}">
@@ -149,7 +148,7 @@
                     </table>
                 </c:if>
             </div>
-
+            
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
